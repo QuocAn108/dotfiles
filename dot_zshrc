@@ -204,6 +204,10 @@ if command -v navi >/dev/null 2>&1; then
     bindkey -r '^G' 2>/dev/null
     bindkey '\eg' _navi_widget
     bindkey '\en' _navi_widget
+    alias algo='navi --tag-rules algo --print --prevent-interpolation'
+    alias algopy='navi --tag-rules python --print --prevent-interpolation'
+    alias algojava='navi --tag-rules java --print --prevent-interpolation'
+    alias algocs='navi --tag-rules csharp --print --prevent-interpolation'
 fi
 
 # Tealdeer alias

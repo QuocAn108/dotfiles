@@ -1,0 +1,231 @@
+% python, algo, array, matrix
+
+# [Array] Khởi tạo mảng 1D & Ma trận 2D (tránh lỗi tham chiếu)
+arr = [0] * n
+grid = [[0] * m for _ in range(n)]   # KHÔNG dùng [[0]*m]*n
+
+# [Array] Thao tác cơ bản, cắt lát & đảo ngược
+arr.append(x)        # O(1)
+arr.pop()            # Xóa cuối O(1)
+arr.insert(i, x)     # Chèn tại i O(N)
+rev = arr[::-1]      # Đảo ngược (tạo bản sao mới)
+arr.reverse()        # Đảo ngược tại chỗ O(N)
+sub = arr[l:r]       # Cắt từ l đến r-1
+
+# [Array] Duyệt kèm index & duyệt ngược
+for i, val in enumerate(arr): pass
+for i in range(n - 1, -1, -1): pass
+
+# [Matrix] 4 hướng & 8 hướng di chuyển (Grid BFS/DFS)
+DIRS_4 = [(0, 1), (1, 0), (0, -1), (-1, 0)]
+DIRS_8 = [(-1,-1), (-1,0), (-1,1), (0,-1), (0,1), (1,-1), (1,0), (1,1)]
+# Check biên: 0 <= nr < rows and 0 <= nc < cols
+
+# [Prefix Sum] Mảng cộng dồn 1D
+pref = [0] * (n + 1)
+for i, x in enumerate(arr):
+    pref[i + 1] = pref[i] + x
+# Tổng đoạn [l..r] (inclusive): pref[r + 1] - pref[l]
+
+---
+
+% python, algo, string
+
+# [String] Chuyển đổi ký tự <-> số ASCII
+idx = ord('c') - ord('a')   # 0 -> 25
+ch = chr(ord('a') + idx)    # 'a' -> 'z'
+
+# [String] Kiểm tra loại ký tự & chuẩn hóa
+c.isalpha()     # Chữ cái
+c.isdigit()     # Chữ số
+c.isalnum()     # Chữ cái hoặc số
+s.lower()       # Chuyển thường
+s.strip()       # Xóa khoảng trắng 2 đầu
+
+# [String] Nối chuỗi O(N) & tách chuỗi (tránh s += ch trong loop)
+chars = ['a', 'b', 'c']
+res = "".join(chars)
+parts = s.split(",")
+words = s.split()           # Tách theo mọi khoảng trắng, bỏ chuỗi rỗng
+
+---
+
+% python, algo, map, set
+
+# [Dict] Đếm tần suất & thao tác cơ bản
+d = {}
+d[k] = d.get(k, 0) + 1
+d.pop(k, None)              # Xóa an toàn không KeyError
+for k, v in d.items(): pass
+
+# [Collections] defaultdict & Counter
+from collections import defaultdict, Counter
+graph = defaultdict(list)   # Tự tạo list rỗng khi truy cập key mới
+graph[u].append(v)
+freq = Counter(arr)         # Đếm toàn bộ mảng: {val: count}
+top_k = freq.most_common(k) # [(val, count), ...]
+
+# [Set] HashSet thao tác O(1)
+seen = set()
+seen.add(x)
+seen.discard(x)             # Xóa không báo lỗi nếu không tồn tại
+# Hợp / Giao / Hiệu: a | b, a & b, a - b
+
+---
+
+% python, algo, stack, queue, heap
+
+# [Stack] Ngăn xếp LIFO
+stack = []
+stack.append(x)
+top = stack[-1]
+val = stack.pop()
+
+# [Queue] Hàng đợi FIFO dùng deque cho BFS (KHÔNG dùng list.pop(0))
+from collections import deque
+q = deque([start])
+q.append(x)                 # Thêm cuối O(1)
+q.appendleft(x)             # Thêm đầu O(1)
+curr = q.popleft()          # Lấy đầu O(1)
+
+# [Monotonic Stack] Tìm phần tử lớn hơn tiếp theo (Next Greater)
+st = [] # Lưu index
+res = [-1] * n
+for i, x in enumerate(arr):
+    while st and arr[st[-1]] < x:
+        res[st.pop()] = x
+    st.append(i)
+
+# [Heap] Min-Heap (Mặc định trong heapq)
+import heapq
+min_h = []
+heapq.heappush(min_h, x)    # O(log N)
+smallest = min_h[0]         # Peek O(1)
+val = heapq.heappop(min_h)  # Pop O(log N)
+heapq.heapify(arr)          # Biến list thành heap tại chỗ O(N)
+
+# [Heap] Max-Heap (Đảo dấu) & Tuple (priority, item)
+max_h = []
+heapq.heappush(max_h, -x)
+largest = -heapq.heappop(max_h)
+# Tuple: heapq.heappush(h, (dist, node)) -> tự so sánh phần tử đầu
+
+---
+
+% python, algo, sort, binary_search
+
+# [Sort] Custom sort tăng/giảm nhiều tiêu chí
+arr.sort()                                      # Tăng dần tại chỗ
+arr.sort(reverse=True)                          # Giảm dần
+intervals.sort(key=lambda x: (x[0], -x[1]))     # Tăng x[0], giảm x[1]
+
+# [Binary Search] Thư viện bisect có sẵn
+import bisect
+idx_l = bisect.bisect_left(arr, target)     # Vị trí đầu tiên >= target (lower_bound)
+idx_r = bisect.bisect_right(arr, target)    # Vị trí đầu tiên > target (upper_bound)
+
+# [Binary Search] Template tìm kiếm nhị phân chuẩn (Left-most)
+l, r = 0, len(arr) - 1
+ans = -1
+while l <= r:
+    mid = l + (r - l) // 2
+    if arr[mid] >= target:
+        ans = mid
+        r = mid - 1
+    else:
+        l = mid + 1
+
+---
+
+% python, algo, graph, tree, dp
+
+# [BFS] Duyệt theo tầng (Level-order / Shortest path unweighted)
+q = deque([start])
+visited = {start}
+steps = 0
+while q:
+    for _ in range(len(q)):
+        u = q.popleft()
+        for v in graph[u]:
+            if v not in visited:
+                visited.add(v)
+                q.append(v)
+    steps += 1
+
+# [Dijkstra] Đường đi ngắn nhất có trọng số dương
+dist = {start: 0}
+pq = [(0, start)]
+while pq:
+    d, u = heapq.heappop(pq)
+    if d > dist.get(u, float('inf')):
+        continue
+    for v, w in graph[u]:
+        if d + w < dist.get(v, float('inf')):
+            dist[v] = d + w
+            heapq.heappush(pq, (dist[v], v))
+
+# [Union-Find] DSU với Path Compression & Rank
+parent = list(range(n))
+rank = [0] * n
+def find(x):
+    if parent[x] != x:
+        parent[x] = find(parent[x])
+    return parent[x]
+def union(x, y):
+    rx, ry = find(x), find(y)
+    if rx == ry: return False
+    if rank[rx] < rank[ry]: rx, ry = ry, rx
+    parent[ry] = rx
+    if rank[rx] == rank[ry]: rank[rx] += 1
+    return True
+
+# [Topological Sort] Kahn's Algorithm (BFS)
+indeg = [0] * n
+for u in range(n):
+    for v in graph[u]: indeg[v] += 1
+q = deque([i for i in range(n) if indeg[i] == 0])
+order = []
+while q:
+    u = q.popleft()
+    order.append(u)
+    for v in graph[u]:
+        indeg[v] -= 1
+        if indeg[v] == 0: q.append(v)
+
+# [Backtracking] Template sinh tổ hợp / hoán vị
+res, path = [], []
+def backtrack(start):
+    if len(path) == k:
+        res.append(path[:])     # Nhớ copy path[:]!
+        return
+    for i in range(start, n):
+        path.append(nums[i])
+        backtrack(i + 1)
+        path.pop()
+
+# [DP] Memoization Top-Down 1 dòng & giới hạn đệ quy
+from functools import lru_cache
+import sys
+sys.setrecursionlimit(10**6)
+@lru_cache(None)
+def dp(i, j):
+    pass
+
+---
+
+% python, algo, bit, math, gotchas
+
+# [Bit] Thao tác bit cơ bản
+is_set = (x >> i) & 1       # Kiểm tra bit thứ i
+x_set = x | (1 << i)        # Bật bit thứ i
+x_clr = x & ~(1 << i)       # Tắt bit thứ i
+x_tog = x ^ (1 << i)        # Đảo bit thứ i
+no_lsb = x & (x - 1)        # Tắt bit 1 ngoài cùng bên phải (check power of 2: x > 0 and (x & (x-1)) == 0)
+
+# [Math] Hằng số & hàm toán học hay dùng
+import math
+MOD = 10**9 + 7
+INF = float('inf')
+quot, rem = divmod(a, b)
+g = math.gcd(a, b)
+l = math.lcm(a, b)          # Python 3.9+
