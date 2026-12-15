@@ -1,0 +1,210 @@
+% csharp, algo, array, matrix
+
+# [Array] Khởi tạo, điền giá trị & Jagged Array
+int[] arr = new int[n];
+Array.Fill(arr, -1);
+int[][] grid = new int[n][];        // Jagged array (hay dùng nhất trên LeetCode)
+for (int i = 0; i < n; i++) grid[i] = new int[m];
+int[] sub = arr[l..r];              // C# Range slicing từ l đến r-1
+
+# [List] List<T> thao tác & index từ cuối
+var list = new List<int>();
+list.Add(x);                        // Thêm cuối O(1)
+list.RemoveAt(list.Count - 1);      // Xóa cuối O(1)
+list.Reverse();                     // Đảo ngược tại chỗ
+int last = list[^1];                // Lấy phần tử cuối
+
+# [Matrix] 4 hướng di chuyển (Grid BFS/DFS)
+int[][] dirs = [[0, 1], [1, 0], [0, -1], [-1, 0]]; // C# 12+ collection expression
+// Check biên: nr >= 0 && nr < rows && nc >= 0 && nc < cols
+
+# [Prefix Sum] Mảng cộng dồn 1D (dùng long tránh tràn số)
+long[] pref = new long[n + 1];
+for (int i = 0; i < n; i++) pref[i + 1] = pref[i] + arr[i];
+// Tổng đoạn [l..r] (inclusive): pref[r + 1] - pref[l]
+
+---
+
+% csharp, algo, string
+
+# [String] Truy cập, kiểm tra ký tự & ASCII
+int n = s.Length;                   // Viết hoa .Length
+char c = s[i];                      // Truy cập trực tiếp như mảng
+int idx = c - 'a';                  // 0 -> 25
+char ch = (char)('a' + idx);
+char.IsDigit(c);
+char.IsLetterOrDigit(c);
+char.ToLower(c);
+
+# [StringBuilder] Nối chuỗi O(N) & Backtracking
+var sb = new StringBuilder();
+sb.Append(c);
+sb.Remove(sb.Length - 1, 1);        // Xóa ký tự cuối
+string ans = sb.ToString();
+
+# [String] Cắt chuỗi (Cẩn thận tham số thứ 2!) & Split
+// LƯU Ý: Tham số thứ 2 của Substring là ĐỘ DÀI (length), KHÔNG phải endIndex!
+string sub = s.Substring(startIndex, length);
+string[] parts = s.Split(',');
+string[] words = s.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+int num = int.Parse("123");
+
+---
+
+% csharp, algo, map, set
+
+# [Dictionary] Đếm tần suất, TryGetValue & Deconstruction
+var dict = new Dictionary<int, int>();
+dict[k] = dict.GetValueOrDefault(k, 0) + 1;
+if (dict.TryGetValue(k, out int val)) { }
+dict.Remove(k);
+foreach (var (k, v) in dict) { }
+
+# [Dictionary] Dựng đồ thị danh sách kề (Adjacency List)
+var adj = new Dictionary<int, List<int>>();
+if (!adj.ContainsKey(u)) adj[u] = new List<int>();
+adj[u].Add(v);
+
+# [HashSet] Dùng ValueTuple làm key tọa độ 2D
+var visited = new HashSet<(int r, int c)>();
+bool isNew = visited.Add((0, 0));   // Trả về false nếu đã có
+visited.Contains((r, c));
+
+---
+
+% csharp, algo, stack, queue, heap
+
+# [Stack] Stack<T> LIFO
+var stack = new Stack<int>();
+stack.Push(x);
+int top = stack.Peek();
+int val = stack.Pop();
+
+# [Queue] Queue<T> FIFO cho BFS
+var q = new Queue<int>();
+q.Enqueue(x);
+int front = q.Peek();
+int curr = q.Dequeue();
+
+# [Monotonic Stack] Next Greater Element
+var st = new Stack<int>();
+int[] res = new int[n];
+Array.Fill(res, -1);
+for (int i = 0; i < n; i++) {
+    while (st.Count > 0 && arr[st.Peek()] < arr[i]) {
+        res[st.Pop()] = arr[i];
+    }
+    st.Push(i);
+}
+
+# [PriorityQueue] Min-Heap & Max-Heap (.NET 6+)
+var minHeap = new PriorityQueue<int, int>();
+minHeap.Enqueue(node, dist);        // (element, priority)
+int nearest = minHeap.Dequeue();
+// Max-Heap: truyền Comparer đảo ngược hoặc đảo dấu -dist
+var maxHeap = new PriorityQueue<int, int>(Comparer<int>.Create((a, b) => b.CompareTo(a)));
+
+---
+
+% csharp, algo, sort, binary_search
+
+# [Sort] Custom Sort (dùng CompareTo, tránh a - b tràn số)
+Array.Sort(arr);                                                // Tăng dần
+Array.Sort(intervals, (a, b) => a[0].CompareTo(b[0]));          // Tăng theo cột 0
+list.Sort((a, b) => b.CompareTo(a));                            // Giảm dần
+
+# [Binary Search] Có sẵn (~idx) & Thủ công
+int idx = Array.BinarySearch(arr, target);
+if (idx < 0) {
+    int insertPos = ~idx;           // Phép bù bit ~idx ra đúng vị trí cần chèn!
+}
+// Thủ công (Left-most >= target):
+int l = 0, r = n - 1, ans = -1;
+while (l <= r) {
+    int mid = l + (r - l) / 2;
+    if (arr[mid] >= target) { ans = mid; r = mid - 1; }
+    else { l = mid + 1; }
+}
+
+---
+
+% csharp, algo, graph, tree, dp
+
+# [BFS] Duyệt theo tầng (Level-order)
+var q = new Queue<int>();
+var visited = new HashSet<int> { start };
+q.Enqueue(start);
+int steps = 0;
+while (q.Count > 0) {
+    int size = q.Count;
+    for (int i = 0; i < size; i++) {
+        int u = q.Dequeue();
+        if (!adj.TryGetValue(u, out var neighbors)) continue;
+        foreach (int v in neighbors) {
+            if (visited.Add(v)) q.Enqueue(v);
+        }
+    }
+    steps++;
+}
+
+# [Dijkstra] Đường đi ngắn nhất trọng số dương
+var dist = new int[n];
+Array.Fill(dist, int.MaxValue);
+dist[start] = 0;
+var pq = new PriorityQueue<int, int>();
+pq.Enqueue(start, 0);
+while (pq.Count > 0) {
+    pq.TryDequeue(out int u, out int d);
+    if (d > dist[u]) continue;
+    foreach (var (v, w) in graph[u]) {
+        if (d + w < dist[v]) {
+            dist[v] = d + w;
+            pq.Enqueue(v, dist[v]);
+        }
+    }
+}
+
+# [Union-Find] DSU Path Compression & Rank
+int[] parent = Enumerable.Range(0, n).ToArray();
+int[] rank = new int[n];
+int Find(int x) => parent[x] == x ? x : (parent[x] = Find(parent[x]));
+bool Union(int x, int y) {
+    int rx = Find(x), ry = Find(y);
+    if (rx == ry) return false;
+    if (rank[rx] < rank[ry]) (rx, ry) = (ry, rx);
+    parent[ry] = rx;
+    if (rank[rx] == rank[ry]) rank[rx]++;
+    return true;
+}
+
+# [Backtracking] Template sinh tổ hợp
+void Backtrack(int start, List<int> path, List<IList<int>> res, int[] nums, int k) {
+    if (path.Count == k) {
+        res.Add(new List<int>(path));   // Nhớ copy new List<int>(path)!
+        return;
+    }
+    for (int i = start; i < nums.Length; i++) {
+        path.Add(nums[i]);
+        Backtrack(i + 1, path, res, nums, k);
+        path.RemoveAt(path.Count - 1);
+    }
+}
+
+---
+
+% csharp, algo, bit, math, gotchas
+
+# [Bit] Thao tác bit cơ bản
+bool isSet = ((x >> i) & 1) == 1;
+int setBit = x | (1 << i);
+int clrBit = x & ~(1 << i);
+int togBit = x ^ (1 << i);
+int noLsb = x & (x - 1);
+
+# [Gotchas] Hằng số & Bẫy chết người trong C#
+int INF = int.MaxValue;
+int NEG_INF = int.MinValue;
+const int MOD = 1_000_000_007;
+// 1. Mảng/String dùng .Length | List/Dictionary/HashSet/Queue/Stack dùng .Count
+// 2. s.Substring(start, length) lấy theo độ dài, khác với Java s.substring(start, end)
+// 3. Tràn số int: Ép kiểu (long)a * b trước khi nhân

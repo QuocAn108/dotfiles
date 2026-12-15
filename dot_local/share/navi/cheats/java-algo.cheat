@@ -1,0 +1,217 @@
+% java, algo, array, matrix
+
+# [Array] Khởi tạo, điền giá trị & copy đoạn
+int[] arr = new int[n];
+Arrays.fill(arr, -1);
+int[][] grid = new int[n][m];
+int[] copy = Arrays.copyOfRange(arr, l, r); // Lấy từ l đến r-1
+
+# [List] ArrayList thao tác & chuyển đổi sang int[][]
+List<Integer> list = new ArrayList<>();
+list.add(x);                        // Thêm cuối O(1)
+list.get(i);                        // Lấy tại i O(1)
+list.set(i, val);                   // Cập nhật tại i
+list.remove(list.size() - 1);       // Xóa cuối O(1)
+Collections.reverse(list);          // Đảo ngược list tại chỗ
+// List<int[]> -> int[][]:
+int[][] res = list.toArray(new int[0][]);
+
+# [Matrix] 4 hướng di chuyển (Grid BFS/DFS)
+int[][] DIRS = {{0, 1}, {1, 0}, {0, -1}, {-1, 0}};
+// Check biên: nr >= 0 && nr < rows && nc >= 0 && nc < cols
+
+# [Prefix Sum] Mảng cộng dồn 1D (dùng long tránh tràn số)
+long[] pref = new long[n + 1];
+for (int i = 0; i < n; i++) pref[i + 1] = pref[i] + arr[i];
+// Tổng đoạn [l..r] (inclusive): pref[r + 1] - pref[l]
+
+---
+
+% java, algo, string
+
+# [String] Truy cập, kiểm tra ký tự & chuyển đổi ASCII
+int n = s.length();
+char c = s.charAt(i);
+int idx = c - 'a';                  // 0 -> 25
+char ch = (char) ('a' + idx);
+Character.isDigit(c);
+Character.isLetterOrDigit(c);
+Character.toLowerCase(c);
+
+# [StringBuilder] Nối chuỗi O(N) & Backtracking
+StringBuilder sb = new StringBuilder();
+sb.append(c);
+sb.deleteCharAt(sb.length() - 1);   // Xóa ký tự cuối
+sb.reverse();
+String ans = sb.toString();
+
+# [String] Tách chuỗi & chuyển đổi số
+String[] parts = s.split(",");
+String[] words = s.trim().split("\\s+"); // Tách theo nhiều khoảng trắng
+int num = Integer.parseInt("123");
+String str = String.valueOf(123);
+
+---
+
+% java, algo, map, set
+
+# [HashMap] Đếm tần suất & duyệt entries
+Map<Integer, Integer> map = new HashMap<>();
+map.put(k, map.getOrDefault(k, 0) + 1);
+boolean hasKey = map.containsKey(k);
+map.remove(k);
+for (Map.Entry<Integer, Integer> e : map.entrySet()) {
+    int k = e.getKey(), v = e.getValue();
+}
+
+# [HashMap] Dựng đồ thị danh sách kề (Adjacency List)
+Map<Integer, List<Integer>> adj = new HashMap<>();
+adj.computeIfAbsent(u, k -> new ArrayList<>()).add(v);
+
+# [HashSet] Thao tác tập hợp O(1)
+Set<Integer> set = new HashSet<>();
+boolean added = set.add(x);         // Trả về false nếu x đã tồn tại
+set.contains(x);
+set.remove(x);
+
+---
+
+% java, algo, stack, queue, heap
+
+# [Stack] Dùng ArrayDeque (nhanh hơn class Stack cũ)
+Deque<Integer> stack = new ArrayDeque<>();
+stack.push(x);
+int top = stack.peek();
+int val = stack.pop();
+
+# [Queue] Hàng đợi FIFO dùng ArrayDeque cho BFS
+Queue<Integer> q = new ArrayDeque<>();
+q.offer(x);
+int front = q.peek();
+int curr = q.poll();
+
+# [Monotonic Stack] Next Greater Element
+Deque<Integer> st = new ArrayDeque<>();
+int[] res = new int[n];
+Arrays.fill(res, -1);
+for (int i = 0; i < n; i++) {
+    while (!st.isEmpty() && arr[st.peek()] < arr[i]) {
+        res[st.pop()] = arr[i];
+    }
+    st.push(i);
+}
+
+# [PriorityQueue] Min-Heap, Max-Heap & Heap mảng int[]
+PriorityQueue<Integer> minH = new PriorityQueue<>();
+PriorityQueue<Integer> maxH = new PriorityQueue<>(Collections.reverseOrder());
+// Heap chứa int[] [node, dist] tăng dần theo dist:
+PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> Integer.compare(a[1], b[1]));
+pq.offer(new int[]{u, 0});
+int[] topNode = pq.poll();
+
+---
+
+% java, algo, sort, binary_search
+
+# [Sort] Custom Sort (LUÔN dùng Integer.compare, tránh a - b tràn số)
+Arrays.sort(arr);                                                       // Tăng dần
+Arrays.sort(intervals, (a, b) -> Integer.compare(a[0], b[0]));          // Tăng theo cột 0
+Collections.sort(list, (a, b) -> Integer.compare(b, a));                // Giảm dần
+
+# [Binary Search] Có sẵn & Template thủ công
+int idx = Arrays.binarySearch(arr, target);
+if (idx < 0) {
+    int insertPos = -(idx + 1);     // Vị trí cần chèn
+}
+// Thủ công (Left-most >= target):
+int l = 0, r = n - 1, ans = -1;
+while (l <= r) {
+    int mid = l + (r - l) / 2;
+    if (arr[mid] >= target) { ans = mid; r = mid - 1; }
+    else { l = mid + 1; }
+}
+
+---
+
+% java, algo, graph, tree, dp
+
+# [BFS] Duyệt theo tầng (Level-order)
+Queue<Integer> q = new ArrayDeque<>();
+Set<Integer> visited = new HashSet<>();
+q.offer(start);
+visited.add(start);
+int steps = 0;
+while (!q.isEmpty()) {
+    int size = q.size();
+    for (int i = 0; i < size; i++) {
+        int u = q.poll();
+        for (int v : adj.getOrDefault(u, List.of())) {
+            if (visited.add(v)) q.offer(v);
+        }
+    }
+    steps++;
+}
+
+# [Dijkstra] Đường đi ngắn nhất trọng số dương
+int[] dist = new int[n];
+Arrays.fill(dist, Integer.MAX_VALUE);
+dist[start] = 0;
+PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> Integer.compare(a[1], b[1]));
+pq.offer(new int[]{start, 0});
+while (!pq.isEmpty()) {
+    int[] cur = pq.poll();
+    int u = cur[0], d = cur[1];
+    if (d > dist[u]) continue;
+    for (int[] edge : graph[u]) {
+        int v = edge[0], w = edge[1];
+        if (d + w < dist[v]) {
+            dist[v] = d + w;
+            pq.offer(new int[]{v, dist[v]});
+        }
+    }
+}
+
+# [Union-Find] DSU Path Compression & Rank
+int[] parent = new int[n], rank = new int[n];
+for (int i = 0; i < n; i++) parent[i] = i;
+int find(int x) { return parent[x] == x ? x : (parent[x] = find(parent[x])); }
+boolean union(int x, int y) {
+    int rx = find(x), ry = find(y);
+    if (rx == ry) return false;
+    if (rank[rx] < rank[ry]) { int t = rx; rx = ry; ry = t; }
+    parent[ry] = rx;
+    if (rank[rx] == rank[ry]) rank[rx]++;
+    return true;
+}
+
+# [Backtracking] Template sinh tổ hợp
+void backtrack(int start, List<Integer> path, List<List<Integer>> res, int[] nums, int k) {
+    if (path.size() == k) {
+        res.add(new ArrayList<>(path)); // Nhớ copy new ArrayList<>(path)!
+        return;
+    }
+    for (int i = start; i < nums.length; i++) {
+        path.add(nums[i]);
+        backtrack(i + 1, path, res, nums, k);
+        path.remove(path.size() - 1);
+    }
+}
+
+---
+
+% java, algo, bit, math, gotchas
+
+# [Bit] Thao tác bit cơ bản
+boolean isSet = ((x >> i) & 1) == 1;
+int setBit = x | (1 << i);
+int clrBit = x & ~(1 << i);
+int togBit = x ^ (1 << i);
+int noLsb = x & (x - 1);
+
+# [Gotchas] Hằng số & Bẫy chết người trong Java
+int INF = Integer.MAX_VALUE;
+int NEG_INF = Integer.MIN_VALUE;
+int MOD = 1_000_000_007;
+// 1. Tràn số int: Luôn ép (long) trước khi nhân: long prod = (long) a * b;
+// 2. So sánh Object: Dùng a.equals(b) cho Integer/String, KHÔNG dùng ==
+// 3. Comparator: Luôn dùng Integer.compare(a, b), KHÔNG viết (a - b)
